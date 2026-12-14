@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>圣诞节约会地点测试 · 单人探索版</title>
+  <style>
+    :root {
+      --bg-deep: #0F2922;
+      --bg-card: #14332A;
+      --bg-card-soft: rgba(20, 51, 42, 0.88);
+      --gold: #D4AF37;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --candle: #FDE68A;
+      --ivory: #F8F3E6;
+      --muted: #B8C7BE;
+      --crimson: #9F2B2B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--ivory);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(253, 230, 138, 0.12) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #0F2922 0%, #091B16 100%);
+      position: relative;
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(253, 230, 138, 0.35);
+      font-size: 10px;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(105vh) translateX(18px); opacity: 0; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    .envelope-card {
+      background: var(--bg-card-soft);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 20px;
+      position: relative;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(253, 230, 138, 0.05);
+    }
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .serif-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--candle);
+      background: rgba(212, 175, 55, 0.1);
+      letter-spacing: 0.08em;
+    }
+
+    h1.main-title {
+      margin: 12px 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+      color: var(--candle);
+      text-shadow: 0 0 18px rgba(253, 230, 138, 0.25);
+    }
+
+    .sub-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero-svg-wrap {
+      margin: 20px auto 18px;
+      width: 100%;
+      max-width: 260px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn {
+      width: 100%;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-solid-gold {
+      background: linear-gradient(135deg, #D4AF37 0%, #FDE68A 100%);
+      color: #0F2922;
+      border-color: #FDE68A;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(253, 230, 138, 0.14));
+      color: var(--candle);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: rgba(212, 175, 55, 0.4);
+      font-size: 14px;
+      padding: 12px 16px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0 22px;
+    }
+    .feature-pill {
+      font-size: 12px;
+      color: var(--ivory);
+      background: rgba(15, 41, 34, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Quiz View */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .back-pill {
+      background: rgba(20, 51, 42, 0.9);
+      border: 1px solid var(--gold-dim);
+      color: var(--ivory);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .progress-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--candle);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--candle));
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .q-num-badge {
+      font-size: 12px;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .q-title {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ivory);
+      margin: 0 0 18px;
+      font-weight: 600;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 41, 34, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 13px;
+      padding: 13px 14px;
+      color: var(--ivory);
+      font-size: 14.5px;
+      line-height: 1.48;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .option-btn:hover {
+      border-color: var(--candle);
+      background: rgba(253, 230, 138, 0.1);
+    }
+    .option-btn.selected {
+      border-color: var(--candle);
+      background: rgba(212, 175, 55, 0.22);
+      box-shadow: 0 0 14px rgba(253, 230, 138, 0.18);
+    }
+    .option-letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      color: var(--candle);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .quiz-footer-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Result View */
+    .reveal-place-name {
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--candle);
+      margin: 10px 0 6px;
+      text-align: center;
+    }
+    .reveal-subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 14px;
+    }
+    .reveal-illustration {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--gold-dim);
+      background: radial-gradient(circle at 50% 35%, rgba(253, 230, 138, 0.12), rgba(10, 28, 23, 0.9));
+      padding: 12px;
+      margin: 12px 0 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .info-block {
+      background: rgba(15, 41, 34, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .info-block-title {
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .info-block p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ivory);
+    }
+    .todo-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ivory);
+    }
+    .todo-list li {
+      margin-bottom: 5px;
+    }
+    .todo-list li:last-child {
+      margin-bottom: 0;
+    }
+    .alt-spots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .alt-chip {
+      font-size: 13px;
+      color: var(--candle);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 5px 11px;
+      border-radius: 10px;
+    }
+
+    .entry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 18, 15, 0.86);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .poster-preview-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--gold-dim);
+      display: block;
+      margin: 10px 0 12px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- VIEW 1: HOME -->
+    <section id="viewHome" class="envelope-card">
+      <div style="text-align:center;">
+        <span class="badge-tag">✦ 2026 冬夜圣诞盲盒 · 单人版 ✦</span>
+        <h1 class="main-title serif-title">你最适合去哪里<br/>过圣诞约会？</h1>
+        <p class="sub-desc">不用等另一个人，也不分性别。<br/>凭直觉选完 22 道冬夜小题，直接揭晓最对味的那一处圣诞约会地。</p>
+      </div>
+
+      <div class="hero-svg-wrap" id="heroIllustration"></div>
+
+      <div class="feature-pills">
+        <span class="feature-pill">22 道冬夜直觉题</span>
+        <span class="feature-pill">6 种圣诞约会提案</span>
+        <span class="feature-pill">一键生成专属海报</span>
+      </div>
+
+      <button type="button" class="btn btn-solid-gold" id="btnStartSolo">拆开信封 · 开始测试 →</button>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="viewQuiz" class="hidden">
+      <div class="quiz-topbar">
+        <button type="button" class="back-pill" id="btnQuizBackHome">← 返回首页</button>
+        <span class="progress-text" id="quizProgressText">01/22</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgressFill"></div>
+      </div>
+
+      <div class="envelope-card">
+        <div class="q-header">
+          <span id="quizMiniIcon"></span>
+          <span class="q-num-badge">冬夜直觉 · 单人探索版</span>
+        </div>
+        <h2 class="q-title" id="quizQuestionText"></h2>
+        <div class="options-list" id="quizOptionsList"></div>
+        <div class="quiz-footer-actions">
+          <button type="button" class="btn btn-ghost" id="btnPrevQuestion" style="width:auto;padding:9px 14px;">← 上一题</button>
+          <span style="font-size:12px;color:var(--muted);">点击选项自动进入下一题</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SOLO RESULT -->
+    <section id="viewResult" class="envelope-card hidden">
+      <div style="text-align:center;">
+        <span class="badge-tag" id="resultArchetypeTag">✦ 你的圣诞约会提案已揭晓 ✦</span>
+        <h2 class="reveal-place-name serif-title" id="resultPlaceTitle"></h2>
+        <p class="reveal-subtitle" id="resultSubtitle"></p>
+      </div>
+
+      <div class="reveal-illustration" id="resultSvgBox"></div>
+
+      <div class="info-block">
+        <div class="info-block-title">✦ 为什么这里最适合你</div>
+        <p id="resultWhyText"></p>
+      </div>
+
+      <div class="info-block">
+        <div class="info-block-title">✦ 必做小事清单</div>
+        <ul class="todo-list" id="resultTodoList"></ul>
+      </div>
+
+      <div class="info-block">
+        <div class="info-block-title">✦ 同样对味的备选去处</div>
+        <div class="alt-spots" id="resultAltSpots"></div>
+      </div>
+
+      <div class="entry-stack">
+        <button type="button" class="btn btn-solid-gold" id="btnGeneratePoster">一键生成图片海报保存</button>
+        <button type="button" class="btn btn-ghost" id="btnRetakeQuiz">再测一次 / 返回首页</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Poster Modal -->
+  <div id="posterModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <span class="badge-tag">✦ 圣诞约会提案海报已生成 ✦</span>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 4px;">手机端可长按下方图片保存，或点击按钮直接下载</p>
+      <img id="posterPreviewImg" class="poster-preview-img" alt="圣诞约会地点海报" />
+      <div class="modal-actions">
+        <a id="btnDownloadPoster" class="btn btn-solid-gold" download="christmas-solo-date-2026.png" href="#">保存海报图片</a>
+        <button type="button" class="btn btn-ghost" id="btnClosePosterModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 单人无性别限制版 22 题题库
+    // ==========================================
+    const SOLO_QUESTIONS = [
+      {
+        q: "冬夜推开一扇平时没注意过的木门，门后最先飘来什么声音？",
+        opts: [
+          "远处热闹的铃铛声和人群的笑声",
+          "低沉的黑胶唱片和冰块撞击玻璃杯的轻响",
+          "壁炉里木柴噼啪作响，外面却安静得像没人",
+          "风吹过高处玻璃幕墙的呜呜声",
+          "老式机器咔哒咔哒运转的清脆声",
+          "滚烫汤汁在砂锅里咕嘟冒泡的声音"
+        ]
+      },
+      {
+        q: "如果把你此刻对圣诞夜的期待装进一个透明玻璃瓶，里面飘着什么？",
+        opts: [
+          "亮晶晶的金色碎纸屑",
+          "几滴晕开的红酒渍",
+          "一团暖呼呼的白雾",
+          "几粒微小的蓝色荧光粉",
+          "一张卷起来的空白车票",
+          "一颗带着焦糖香的硬糖"
+        ]
+      },
+      {
+        q: "凌晨两点半雪停了，路灯下只剩一件遗落物，你觉得它会是什么？",
+        opts: [
+          "一顶还带着温度的红色针织帽",
+          "一枚刻着未知字母的银质打火机",
+          "一只毛茸茸的旧手套",
+          "一张写着经纬度的明信片",
+          "一把没有齿痕的铜钥匙",
+          "半盒没吃完的糖炒栗子"
+        ]
+      },
+      {
+        q: "在梦里你走进一条没有路牌的街道，哪一家店的灯光会让你停下脚步？",
+        opts: [
+          "橱窗里挂满彩色灯串的 24 小时玩具店",
+          "门牌只有一颗月亮图案的地下清吧",
+          "窗户贴着磨砂玻璃、透出暖黄灯光的小房子",
+          "屋顶架着天文望远镜的顶楼咖啡馆",
+          "门口摆着几台老式胶片机和扭蛋机的杂货铺",
+          "冒着白色蒸汽、玻璃上全是水雾的深夜食堂"
+        ]
+      },
+      {
+        q: "如果一定要用一种颜色形容今年冬天你最想待在里面的氛围，你选？",
+        opts: [
+          "闪烁的香槟金",
+          "沉醉的勃艮第红",
+          "柔软的燕麦奶白",
+          "深邃的午夜靛蓝",
+          "跳脱的复古翠绿",
+          "温暖的焦糖琥珀"
+        ]
+      },
+      {
+        q: "电梯突然停在了一个不存在的楼层，门开后你希望外面是？",
+        opts: [
+          "正在举办假面舞会的空中花园",
+          "只有几张皮质沙发和一整墙书的阅览室",
+          "铺着厚地毯、放着老电影的私人放映厅",
+          "一整面落地玻璃，脚下是整座城市的灯海",
+          "摆满奇怪颜料和未完成雕塑的工作室",
+          "飘着肉桂和烤面包香气的开放式厨房"
+        ]
+      },
+      {
+        q: "如果今天你的衣柜里只有六种材质的衣服可以选，你最想穿哪一件出门？",
+        opts: [
+          "带一点亮丝或蝴蝶结的节日感毛衣",
+          "垂坠感极佳、带有淡淡木质香气的丝绒外套",
+          "像小羊羔一样软绵绵、超大码的加厚卫衣",
+          "剪裁利落、能挡住一切寒风的长款羊绒大衣",
+          "口袋特别多、可以随便蹲下玩闹的复古工装",
+          "宽松自在、吃完大餐也完全不勒肚子的针织衫"
+        ]
+      },
+      {
+        q: "有人递给你一杯没有名字的特调热饮，喝下去第一口你希望是什么味道？",
+        opts: [
+          "甜滋滋的草莓热奶盖配一点跳跳糖",
+          "肉桂、橙皮和微苦酒香交织的成年人味道",
+          "浓郁丝滑、加了双倍棉花糖的醇厚热可可",
+          "清爽解腻、带着一点点薄荷或青柠尾调的热茶",
+          "意想不到的咸芝士配焦糖，奇特但上瘾",
+          "暖胃的黑糖姜枣茶或醇香老红茶"
+        ]
+      },
+      {
+        q: "如果你手里有一台只能拍 3 张照片的旧相机，第一张你会按向？",
+        opts: [
+          "城市里最盛大、最耀眼的那棵圣诞树或亮灯建筑",
+          "昏暗光线里桌上微微晃动的酒杯与烛火",
+          "套着厚袜子、并排搭在毛毯上的暖脚瞬间",
+          "远处空旷街道尽头的路灯与微弱星光",
+          "刚刚亲手完成或挑到的一件奇奇怪怪的小物件",
+          "冒着热气的食物和桌边温暖的笑脸"
+        ]
+      },
+      {
+        q: "假如圣诞夜突然全城停电 10 分钟，你的第一反应是？",
+        opts: [
+          "打开手机手电筒，看看街上大家新奇的反应",
+          "趁着黑暗安静听一首歌，享受这 10 分钟的私密",
+          "把自己裹进厚外套里，小声聊着天等来电",
+          "抬头看平时被城市灯光掩盖的星空",
+          "立刻开始猜到底是哪条线路跳闸了，像冒险一样",
+          "赶紧点亮蜡烛，趁热把刚才买的东西吃完"
+        ]
+      },
+      {
+        q: "如果让你选一种气味作为今晚的“记忆锚点”，你选？",
+        opts: [
+          "甜腻的焦糖爆米花和圣诞糖果味",
+          "带着木质烟熏感的微醺酒精味",
+          "刚晒过太阳的干净被褥与棉花味",
+          "冬夜清冽干净的冷空气和雪松味",
+          "松节油、银饰抛光蜡或旧纸张的味道",
+          "牛油锅底、烤红薯和葱花的烟火气"
+        ]
+      },
+      {
+        q: "你在街上看到一位街头艺人在演奏，哪种乐器最能留住你的脚步？",
+        opts: [
+          "欢快明亮的小提琴合奏",
+          "慵懒暧昧的萨克斯风",
+          "温柔清澈的木吉他弹唱",
+          "空灵悠远的手碟或大提琴",
+          "节奏感极强的非洲鼓或街头电子琴",
+          "路边老爷爷随口吹的口琴"
+        ]
+      },
+      {
+        q: "如果今晚必须做一件“无聊但可爱”的小事才算过节，你选？",
+        opts: [
+          "在亮灯的大树下拍一百张不同角度的照片",
+          "盲品五种不同味道的饮品猜出名字",
+          "专注地把一块拼图或小积木拼完",
+          "数清楚今晚从桥上经过的第 20 辆车是什么颜色",
+          "用泥巴或毛线做一个丑萌的小挂件",
+          "在菜单上闭眼点一道从来没吃过的新菜"
+        ]
+      },
+      {
+        q: "别人送了你一盒没有标签的磁带，放进机器里，你希望听到？",
+        opts: [
+          "游乐园旋转木马的八音盒旋律",
+          "深夜电台主持人低沉温柔的独白",
+          "雨滴打在屋檐和玻璃窗上的白噪音",
+          "火车穿过隧道呼啸而过的风声",
+          "老式游戏机开机时的经典电子音效",
+          "菜市场和夜市里热闹模糊的人声鼎沸"
+        ]
+      },
+      {
+        q: "如果今晚有一张只能用一次的“魔法通行证”，它可以让你？",
+        opts: [
+          "包下整座亮着灯的广场 5 分钟",
+          "让某家永远排队的神秘小馆为你留一盏灯",
+          "把外面的寒风和喧嚣彻底隔绝在门外",
+          "瞬间移动到这座城市海拔最高的地方",
+          "打开一扇平时不对普通游客开放的秘密房间",
+          "变出一桌怎么吃都吃不胖的丰盛宵夜"
+        ]
+      },
+      {
+        q: "如果今晚迷路了，走到了一条地图上没有的岔路口，你会往哪走？",
+        opts: [
+          "往音乐声和亮光最盛的那一边走",
+          "往看起来最有格调、门面最小的巷子里拐",
+          "懒得走了，就在路口打车回温暖的地方吧",
+          "往地势更高、看起来能看到全景的坡上爬",
+          "扔硬币决定，正面左转反面右转",
+          "顺着飘来烤肉或甜品香味的方向走"
+        ]
+      },
+      {
+        q: "如果把你的灵魂比作一种冬夜里的光，你觉得它是？",
+        opts: [
+          "广场中央流光溢彩的圣诞树彩灯",
+          "餐桌上微微晃动的红酒烛光",
+          "床头柜上调到最暗档位的暖黄小夜灯",
+          "远方灯塔扫过海面的银色光柱",
+          "暗房里突然亮起的显影红灯",
+          "深夜大排档头顶晃晃悠悠的白炽灯"
+        ]
+      },
+      {
+        q: "如果今晚有一瓶“记忆消除水”，你最想擦掉哪种约会踩雷体验？",
+        opts: [
+          "周围冷冷清清、一点节日仪式感都没有的无聊",
+          "环境太吵太亮，根本没法静下心来好好说话",
+          "一直在外面吹冷风暴走，脚底板都要冻僵了",
+          "一直被关在密闭小空间里，感觉空气不流通",
+          "只是干巴巴坐着吃了一顿饭就结束，毫无记忆点",
+          "花了很多钱却吃了一顿又贵又没吃饱的网红菜"
+        ]
+      },
+      {
+        q: "假如允许你在今晚打破一条自己平时的原则，你最想打破哪条？",
+        opts: [
+          "平时社恐不爱拍照，今晚拍它个痛快！",
+          "平时滴酒不沾，今晚微醺一次也没关系",
+          "平时讲究精致，今晚穿最舒服的卫衣出门也行",
+          "平时怕冷怕黑，今晚去高处或水边吹一次夜风",
+          "平时循规蹈矩，今晚去试一个从没玩过的新鲜项目",
+          "平时克制饮食，今晚碳水炸弹随便吃！"
+        ]
+      },
+      {
+        q: "临近零点时，你最希望自己正处于哪种画面里？",
+        opts: [
+          "满天彩灯与飘雪下，举着相机定格热闹瞬间",
+          "昏暗摇曳的灯光里，晃着杯子听完一首慢歌",
+          "暖气很足的屋子里，窝在毯子里吃点小甜品",
+          "高空或江边，迎着晚风看着脚下的万家灯火",
+          "手里刚做出一件奇特好玩的小东西，成就感满满",
+          "面前摆着冒热气的美食，胃里暖呼呼地满足笑着"
+        ]
+      },
+      {
+        q: "回到家脱下外套后，什么痕迹会让你觉得“今晚真好”？",
+        opts: [
+          "口袋里多了一张拍立得和几颗糖果纸",
+          "领口还残留着一点微醺的香气与夜色余韵",
+          "整个人暖融融的，一点疲惫感都没有",
+          "相册里多了一张怎么看都觉得绝美的夜景照",
+          "手指上或包上多了一个刚做好的小玩意",
+          "浑身带着热乎乎的烟火气，满足感爆棚"
+        ]
+      },
+      {
+        q: "（直觉终选）最后凭第一眼感觉，选一个最吸引你的冬夜词：",
+        opts: [
+          "炽光",
+          "微醺",
+          "茧房",
+          "天际",
+          "奇遇",
+          "烟火"
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 6 种单人圣诞约会地点提案
+    // ==========================================
+    const SOLO_RESULTS = {
+      1: {
+        tag: "✦ 01 · 炽光童话线 ✦",
+        place: "巨型圣诞树主题乐园 / 广场亮灯夜游",
+        subtitle: "适合热爱节日仪式感、喜欢热闹灯海与出片瞬间的你",
+        scene: "lights",
+        why: "你对圣诞的期待自带光芒——你需要实打实的彩灯、人群的欢呼和漫天亮灯的仪式感。与其躲在安静角落，不如去整座城市最有节日氛围的地方走一走，让彩灯把冬夜点亮。",
+        todos: [
+          "去城市地标的巨型圣诞树下等一次整点亮灯或飘雪",
+          "买一杯热红酒或圣诞限定热饮边逛市集边拍照",
+          "带一支仙女棒或挑一个红色系小配饰留作今晚纪念"
+        ],
+        alts: ["热红酒圣诞市集", "亮灯老街区 Citywalk", "游园会亮灯区"]
+      },
+      2: {
+        tag: "✦ 02 · 琥珀微醺线 ✦",
+        place: "隐秘烛光 Bistro / 复古爵士乐餐吧",
+        subtitle: "适合偏爱昏暗氛围感、慢节奏对话与微醺松弛感的你",
+        scene: "bistro",
+        why: "你最看重的是“质感与余韵”。人挤人的大广场会消耗你的能量，而一间灯光偏暗、有黑胶唱片或 Live 爵士、能慢慢晃着酒杯的 Bistro 或清吧，才能让你彻底放松下来。",
+        todos: [
+          "选一个靠角落或能看清烛火的座位，点一杯圣诞特调",
+          "认真听完两首完整老歌或现场爵士演奏",
+          "如果意犹未尽，散场后再去附近安静小酒馆坐一会儿"
+        ],
+        alts: ["地下月亮门牌清吧", "私房小馆 + 起泡酒", "高空微醺酒廊"]
+      },
+      3: {
+        tag: "✦ 03 · 暖冬茧房线 ✦",
+        place: "圣诞主题亮灯民宿 / 居家热红酒电影夜",
+        subtitle: "适合极度怕冷、追求极致舒适与私密安全感的你",
+        scene: "cozy",
+        why: "对你来说，冬天最浪漫的事不是在寒风里暴走，而是把门关上，把寒气隔绝在外面。暖气、毛毯、香薰、热可可和老电影，才是能让你真正感到幸福的圣诞避风港。",
+        todos: [
+          "提前在房间挂一串暖黄小彩灯，点上木质或肉桂香薰",
+          "煮一锅热红酒或热寿喜锅，套上厚袜子窝进沙发",
+          "重温一部百看不厌的经典圣诞电影或暖心老片"
+        ],
+        alts: ["温泉私汤酒店", "暖气甜品书屋", "沙发炸鸡电影马拉松"]
+      },
+      4: {
+        tag: "✦ 04 · 天际漫游线 ✦",
+        place: "城市摩天轮 / 最高地标观景台",
+        subtitle: "适合向往开阔视野、喜欢夜景晚风与电影感漫步的你",
+        scene: "sky",
+        why: "你喜欢“站得高一点、走得远一点”的自由感。密闭的小房间会让你觉得闷，唯有高空落地窗外的城市灯海、跨江夜风，或者山顶俯瞰万家灯火的瞬间，能瞬间击中你的心。",
+        todos: [
+          "挑一个天气晴朗的傍晚或夜晚登上摩天轮/高空观景台",
+          "沿着江边或海边栈道慢走一段，吹吹冬夜清冽的风",
+          "给夜晚的城市天际线拍一张值得存很久的照片"
+        ],
+        alts: ["高空江景旋转餐厅", "滨江跨夜漫步 + 仙女棒", "山顶夜景 + 热饮"]
+      },
+      5: {
+        tag: "✦ 05 · 奇遇玩家线 ✦",
+        place: "沉浸式圣诞光影艺术展 / DIY 手作工坊",
+        subtitle: "适合好奇心旺盛、讨厌无聊套路、喜欢新鲜体验的你",
+        scene: "play",
+        why: "如果只是千篇一律地吃顿饭就回家，你会觉得今晚少了点“好玩”的灵魂。带有探索感、动手感或游戏感的约会地点，才能让你的眼睛亮起来，顺便带走一件专属纪念品。",
+        todos: [
+          "去逛一场光影艺术展，或亲手做一枚银饰 / 香薰蜡烛",
+          "挑战一次室内真冰滑冰、抓娃娃或双人/多人密室",
+          "把今晚做好的小物件或拍下的搞怪照片好好收起来"
+        ],
+        alts: ["银饰/香薰蜡烛工坊", "室内真冰滑冰场", "大型电玩城 / 密室逃脱"]
+      },
+      6: {
+        tag: "✦ 06 · 人间烟火线 ✦",
+        place: "热气腾腾的铜锅涮肉 / 深夜烟火气小馆",
+        subtitle: "适合忠于味蕾、被热气与美食治愈一切的享乐派",
+        scene: "food",
+        why: "对你而言，没有什么比“吃得饱、吃得香、浑身暖烘烘”更踏实的圣诞仪式了！不用在乎虚头巴脑的网红摆盘，滚烫的汤底、滋滋冒油的烤肉和热乎乎的糖炒栗子，就是顶级的快乐。",
+        todos: [
+          "挑一家平时一直想吃但没舍得排队的热气腾腾小馆",
+          "点满喜欢的肉菜和热汤，彻底放开胃口大吃一顿",
+          "饭后顺路买半袋热糖炒栗子或烤红薯捧在手里暖手"
+        ],
+        alts: ["市集烤肠栗子扫街", "深夜烧鸟/砂锅粥", "网红圣诞大餐吃到爽"]
+      }
+    };
+
+    // ==========================================
+    // 3. 简约线条风 Q 版冬日小人 & 场景 SVG
+    // ==========================================
+    function svgHeroSolo() {
+      return `
+      <svg viewBox="0 0 260 150" width="240" height="138" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="38" cy="24" r="2" fill="#FDE68A" opacity="0.8"/>
+        <circle cx="222" cy="28" r="2" fill="#FDE68A" opacity="0.8"/>
+        <path d="M198 20 L200 25 L205 27 L200 29 L198 34 L196 29 L191 27 L196 25 Z" fill="#FDE68A" opacity="0.75"/>
+        <!-- Envelope -->
+        <rect x="34" y="34" width="192" height="100" rx="14" fill="#133129" stroke="#D4AF37" stroke-width="1.6"/>
+        <path d="M36 38 L130 90 L224 38" stroke="#D4AF37" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+        <!-- Solo Q-version Winter Character in Center -->
+        <g transform="translate(106, 40)">
+          <path d="M12 22 C12 9, 36 9, 36 22 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.6"/>
+          <circle cx="24" cy="9" r="3.5" fill="#FDE68A"/>
+          <circle cx="24" cy="30" r="13" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.6"/>
+          <circle cx="20" cy="30" r="1.4" fill="#0F2922"/>
+          <circle cx="28" cy="30" r="1.4" fill="#0F2922"/>
+          <path d="M22 34 Q24 36 26 34" stroke="#0F2922" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="17" cy="32.5" r="2" fill="#F4A29E" opacity="0.7"/>
+          <circle cx="31" cy="32.5" r="2" fill="#F4A29E" opacity="0.7"/>
+          <rect x="14" y="42" width="20" height="6" rx="3" fill="#D4AF37" stroke="#FDE68A" stroke-width="1.2"/>
+          <path d="M13 48 L35 48 L38 72 L10 72 Z" fill="#183D33" stroke="#FDE68A" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Warm Lantern / Mug -->
+          <rect x="36" y="54" width="9" height="10" rx="2.5" fill="#FDE68A"/>
+          <path d="M39 49 Q41 46 39 43" stroke="#FDE68A" stroke-width="1.2" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    }
+
+    function svgSoloMini() {
+      return `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="18" cy="18" r="16.5" fill="#133129" stroke="#D4AF37" stroke-width="1.4"/>
+        <path d="M10 15 C10 7, 26 7, 26 15 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.3"/>
+        <circle cx="18" cy="7" r="2.2" fill="#FDE68A"/>
+        <circle cx="18" cy="20" r="8" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.3"/>
+        <circle cx="15.5" cy="20" r="1" fill="#0F2922"/>
+        <circle cx="20.5" cy="20" r="1" fill="#0F2922"/>
+        <path d="M16.5 23 Q18 24.5 19.5 23" stroke="#0F2922" stroke-width="1" stroke-linecap="round"/>
+        <rect x="12" y="27" width="12" height="3.5" rx="1.7" fill="#D4AF37"/>
+      </svg>`;
+    }
+
+    function svgSoloReveal(scene) {
+      let backdrop = "";
+      if (scene === "lights") {
+        backdrop = `
+          <polygon points="140,14 106,82 174,82" fill="#184336" stroke="#D4AF37" stroke-width="1.4"/>
+          <polygon points="140,32 114,82 166,82" fill="#1D5040" stroke="#FDE68A" stroke-width="1" stroke-dasharray="3 3"/>
+          <path d="M140 8 L142 13 L147 14 L142 16 L140 21 L138 16 L133 14 L138 13 Z" fill="#FDE68A"/>
+          <circle cx="130" cy="46" r="2.5" fill="#FDE68A"/><circle cx="150" cy="58" r="2.5" fill="#9F2B2B"/>
+          <path d="M22 24 Q140 46 258 24" stroke="#D4AF37" stroke-width="1.1" stroke-dasharray="4 4"/>
+        `;
+      } else if (scene === "bistro") {
+        backdrop = `
+          <rect x="96" y="64" width="88" height="4" rx="2" fill="#D4AF37"/>
+          <line x1="140" y1="68" x2="140" y2="108" stroke="#D4AF37" stroke-width="2"/>
+          <rect x="135" y="48" width="10" height="16" rx="2" fill="#F8F3E6" stroke="#D4AF37" stroke-width="1"/>
+          <path d="M140 38 Q144 43 140 48 Q136 43 140 38 Z" fill="#FDE68A"/>
+          <circle cx="140" cy="42" r="12" fill="#FDE68A" opacity="0.16"/>
+        `;
+      } else if (scene === "cozy") {
+        backdrop = `
+          <rect x="98" y="22" width="84" height="58" rx="8" fill="#102C24" stroke="#D4AF37" stroke-width="1.4"/>
+          <line x1="140" y1="22" x2="140" y2="80" stroke="#D4AF37" stroke-width="1"/>
+          <line x1="98" y1="51" x2="182" y2="51" stroke="#D4AF37" stroke-width="1"/>
+          <circle cx="160" cy="35" r="5" fill="#FDE68A" opacity="0.85"/>
+        `;
+      } else if (scene === "sky") {
+        backdrop = `
+          <circle cx="140" cy="46" r="28" stroke="#D4AF37" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <circle cx="140" cy="46" r="18" stroke="#FDE68A" stroke-width="1" opacity="0.6"/>
+          <path d="M24 88 L54 88 L54 66 L76 66 L76 88 L204 88 L204 62 L228 62 L228 88 L256 88" stroke="#D4AF37" stroke-width="1.2" opacity="0.7"/>
+        `;
+      } else if (scene === "play") {
+        backdrop = `
+          <rect x="114" y="34" width="52" height="36" rx="6" fill="#184336" stroke="#FDE68A" stroke-width="1.4"/>
+          <path d="M140 34 L140 70 M114 52 L166 52" stroke="#D4AF37" stroke-width="2"/>
+          <circle cx="78" cy="36" r="3" fill="#FDE68A"/>
+          <circle cx="202" cy="32" r="3" fill="#FDE68A"/>
+        `;
+      } else {
+        backdrop = `
+          <path d="M108 66 C108 86, 172 86, 172 66 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.4"/>
+          <line x1="104" y1="66" x2="176" y2="66" stroke="#FDE68A" stroke-width="1.6"/>
+          <path d="M126 56 Q129 48 126 40" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M140 54 Q144 45 140 36" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M154 56 Q157 48 154 40" stroke="#FDE68A" stroke-width="1.3" stroke-linecap="round"/>
+        `;
+      }
+
+      return `
+      <svg viewBox="0 0 280 132" width="260" height="122" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="30" cy="18" r="1.5" fill="#FDE68A" opacity="0.7"/>
+        <circle cx="248" cy="20" r="1.5" fill="#FDE68A" opacity="0.7"/>
+        ${backdrop}
+        <line x1="20" y1="116" x2="260" y2="116" stroke="#D4AF37" stroke-width="1" opacity="0.5"/>
+        <!-- Solo Q-version Character -->
+        <g transform="translate(117, 46)">
+          <path d="M12 20 C12 8, 34 8, 34 20 Z" fill="#9F2B2B" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="23" cy="8" r="3" fill="#FDE68A"/>
+          <circle cx="23" cy="27" r="11.5" fill="#F8F3E6" stroke="#FDE68A" stroke-width="1.4"/>
+          <circle cx="19.5" cy="27" r="1.2" fill="#0F2922"/>
+          <circle cx="26.5" cy="27" r="1.2" fill="#0F2922"/>
+          <path d="M21 31 Q23 33 25 31" stroke="#0F2922" stroke-width="1.1" stroke-linecap="round"/>
+          <rect x="14" y="38" width="18" height="5" rx="2.5" fill="#D4AF37"/>
+          <path d="M13 43 L33 43 L36 69 L10 69 Z" fill="#183D33" stroke="#FDE68A" stroke-width="1.4"/>
+          <rect x="35" y="48" width="7" height="8" rx="2" fill="#FDE68A"/>
+        </g>
+      </svg>`;
+    }
+
+    // ==========================================
+    // 4. 计分与状态
+    // ==========================================
+    const state = {
+      qIndex: 0,
+      answers: [],
+      resultNum: 1
+    };
+
+    const LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+    function switchView(viewId) {
+      ["viewHome", "viewQuiz", "viewResult"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function computeResultNumber(answers) {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      answers.forEach(n => { counts[n] = (counts[n] || 0) + 1; });
+
+      const maxAll = Math.max(...Object.values(counts));
+      let candidates = Object.keys(counts).map(Number).filter(k => counts[k] === maxAll);
+      if (candidates.length === 1) return candidates[0];
+
+      const tailCounts = {};
+      candidates.forEach(c => { tailCounts[c] = 0; });
+      for (let i = 17; i < 22; i++) {
+        const val = answers[i];
+        if (tailCounts[val] !== undefined) tailCounts[val]++;
+      }
+      const maxTail = Math.max(...Object.values(tailCounts));
+      candidates = candidates.filter(c => tailCounts[c] === maxTail);
+      if (candidates.length === 1) return candidates[0];
+
+      const q22 = answers[21];
+      if (candidates.includes(q22)) return q22;
+      return candidates[0];
+    }
+
+    function startQuiz() {
+      state.qIndex = 0;
+      state.answers = new Array(22).fill(null);
+      renderQuestion();
+      switchView("viewQuiz");
+    }
+
+    function renderQuestion() {
+      const item = SOLO_QUESTIONS[state.qIndex];
+      const numStr = String(state.qIndex + 1).padStart(2, "0");
+
+      document.getElementById("quizProgressText").textContent = `${numStr}/22`;
+      document.getElementById("quizProgressFill").style.width = `${((state.qIndex + 1) / 22) * 100}%`;
+      document.getElementById("quizQuestionText").textContent = `${state.qIndex + 1}. ${item.q}`;
+
+      const prevBtn = document.getElementById("btnPrevQuestion");
+      prevBtn.style.visibility = state.qIndex === 0 ? "hidden" : "visible";
+
+      const optsContainer = document.getElementById("quizOptionsList");
+      optsContainer.innerHTML = "";
+      const currentPicked = state.answers[state.qIndex];
+
+      item.opts.forEach((optText, idx) => {
+        const val = idx + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (currentPicked === val ? " selected" : "");
+        btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(val, btn));
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(val, btnEl) {
+      state.answers[state.qIndex] = val;
+      document.querySelectorAll("#quizOptionsList .option-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+
+      setTimeout(() => {
+        if (state.qIndex < 21) {
+          state.qIndex++;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          state.resultNum = computeResultNumber(state.answers);
+          showResult(state.resultNum);
+        }
+      }, 150);
+    }
+
+    function showResult(num) {
+      const info = SOLO_RESULTS[num];
+      document.getElementById("resultArchetypeTag").textContent = info.tag;
+      document.getElementById("resultPlaceTitle").textContent = info.place;
+      document.getElementById("resultSubtitle").textContent = info.subtitle;
+      document.getElementById("resultSvgBox").innerHTML = svgSoloReveal(info.scene);
+      document.getElementById("resultWhyText").textContent = info.why;
+      document.getElementById("resultTodoList").innerHTML = info.todos.map(t => `<li>${t}</li>`).join("");
+      document.getElementById("resultAltSpots").innerHTML = info.alts.map(a => `<span class="alt-chip">${a}</span>`).join("");
+      switchView("viewResult");
+    }
+
+    // ==========================================
+    // 5. 一键生成纯 Canvas 海报
+    // ==========================================
+    function wrapTextLines(ctx, text, maxWidth) {
+      const chars = Array.from(text);
+      const lines = [];
+      let line = "";
+      for (let i = 0; i < chars.length; i++) {
+        const test = line + chars[i];
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = chars[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawSoloChibiOnCanvas(ctx, cx, cy, scene) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.55)";
+      ctx.fillStyle = "rgba(253, 230, 138, 0.14)";
+      if (scene === "lights") {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 72);
+        ctx.lineTo(cx - 56, cy + 28);
+        ctx.lineTo(cx + 56, cy + 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (scene === "sky") {
+        ctx.beginPath();
+        ctx.arc(cx, cy - 22, 46, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (scene === "cozy") {
+        ctx.strokeRect(cx - 54, cy - 62, 108, 72);
+      }
+      ctx.restore();
+
+      const bx = cx;
+      const by = cy + 8;
+      ctx.fillStyle = "#9F2B2B";
+      ctx.strokeStyle = "#FDE68A";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by - 22, 21, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FDE68A";
+      ctx.beginPath();
+      ctx.arc(bx, by - 45, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#F8F3E6";
+      ctx.beginPath();
+      ctx.arc(bx, by - 10, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#0F2922";
+      ctx.beginPath();
+      ctx.arc(bx - 6.5, by - 10, 2.3, 0, Math.PI * 2);
+      ctx.arc(bx + 6.5, by - 10, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#183D33";
+      ctx.beginPath();
+      ctx.moveTo(bx - 17, by + 13);
+      ctx.lineTo(bx + 17, by + 13);
+      ctx.lineTo(bx + 21, by + 56);
+      ctx.lineTo(bx - 21, by + 56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#D4AF37";
+      ctx.fillRect(bx - 17, by + 9, 34, 9);
+    }
+
+    function generatePoster() {
+      const info = SOLO_RESULTS[state.resultNum];
+      if (!info) return;
+
+      const canvas = document.createElement("canvas");
+      const W = 750;
+      const H = 1220;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#13342B");
+      bgGrad.addColorStop(0.5, "#0F2922");
+      bgGrad.addColorStop(1, "#091A15");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 173) % W;
+        const sy = (i * 251) % H;
+        ctx.fillStyle = "rgba(253, 230, 138, 0.25)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.4)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "600 20px sans-serif";
+      ctx.fillText("✦  2026 冬夜圣诞盲盒 · 单人版  ✦", W / 2, 102);
+
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.strokeStyle = "#D4AF37";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 145, 132, 290, 44, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText(info.tag.replace(/✦/g, "").trim(), W / 2, 161);
+
+      ctx.fillStyle = "rgba(10, 28, 23, 0.72)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.beginPath();
+      ctx.roundRect(76, 204, W - 152, 220, 18);
+      ctx.fill();
+      ctx.stroke();
+      drawSoloChibiOnCanvas(ctx, W / 2, 310, info.scene);
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "bold 33px 'Songti SC', 'PingFang SC', serif";
+      const titleLines = wrapTextLines(ctx, info.place, W - 150);
+      let curY = 486;
+      titleLines.forEach(line => {
+        ctx.fillText(line, W / 2, curY);
+        curY += 46;
+      });
+
+      curY += 16;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(15, 41, 34, 0.8)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.font = "21px sans-serif";
+      const whyLines = wrapTextLines(ctx, info.why, W - 180);
+      const whyBoxH = 68 + whyLines.length * 33;
+
+      ctx.beginPath();
+      ctx.roundRect(68, curY, W - 136, whyBoxH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("✦ 为什么这里最适合你", 96, curY + 38);
+
+      ctx.fillStyle = "#F8F3E6";
+      ctx.font = "21px sans-serif";
+      let wy = curY + 75;
+      whyLines.forEach(line => {
+        ctx.fillText(line, 96, wy);
+        wy += 33;
+      });
+
+      curY += whyBoxH + 22;
+      ctx.font = "21px sans-serif";
+      let todoWrapped = [];
+      info.todos.forEach(t => {
+        todoWrapped.push(wrapTextLines(ctx, "• " + t, W - 180));
+      });
+      const totalTodoLines = todoWrapped.reduce((s, arr) => s + arr.length, 0);
+      const todoBoxH = 68 + totalTodoLines * 33 + (todoWrapped.length - 1) * 10;
+
+      ctx.fillStyle = "rgba(15, 41, 34, 0.8)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+      ctx.beginPath();
+      ctx.roundRect(68, curY, W - 136, todoBoxH, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("✦ 必做小事清单", 96, curY + 38);
+
+      ctx.fillStyle = "#F8F3E6";
+      ctx.font = "21px sans-serif";
+      let ty = curY + 75;
+      todoWrapped.forEach(lines => {
+        lines.forEach(l => {
+          ctx.fillText(l, 96, ty);
+          ty += 33;
+        });
+        ty += 10;
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#B8C7BE";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("圣诞节约会地点测试 · 单人探索版", W / 2, H - 70);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("posterPreviewImg").src = dataUrl;
+      document.getElementById("btnDownloadPoster").href = dataUrl;
+      document.getElementById("posterModal").classList.remove("hidden");
+    }
+
+    // ==========================================
+    // 6. 初始化
+    // ==========================================
+    function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement("span");
+        el.className = "snowflake";
+        el.textContent = i % 3 === 0 ? "✦" : "•";
+        el.style.left = `${(i * 4.3) % 100}%`;
+        el.style.animationDuration = `${7 + (i % 6) * 1.8}s`;
+        el.style.animationDelay = `${-(i * 0.9)}s`;
+        el.style.fontSize = `${8 + (i % 4) * 2}px`;
+        layer.appendChild(el);
+      }
+    }
+
+    function initApp() {
+      initSnow();
+      document.getElementById("heroIllustration").innerHTML = svgHeroSolo();
+      document.getElementById("quizMiniIcon").innerHTML = svgSoloMini();
+
+      document.getElementById("btnStartSolo").addEventListener("click", startQuiz);
+      document.getElementById("btnQuizBackHome").addEventListener("click", () => switchView("viewHome"));
+      document.getElementById("btnPrevQuestion").addEventListener("click", () => {
+        if (state.qIndex > 0) {
+          state.qIndex--;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+      document.getElementById("btnRetakeQuiz").addEventListener("click", () => switchView("viewHome"));
+      document.getElementById("btnGeneratePoster").addEventListener("click", generatePoster);
+      document.getElementById("btnClosePosterModal").addEventListener("click", () => {
+        document.getElementById("posterModal").classList.add("hidden");
+      });
+      document.getElementById("posterModal").addEventListener("click", (e) => {
+        if (e.target.id === "posterModal") {
+          document.getElementById("posterModal").classList.add("hidden");
+        }
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
